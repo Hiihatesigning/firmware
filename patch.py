@@ -25,9 +25,7 @@ patchflag_path = join(FRAMEWORK_DIR,mcu, "lib", ".patched")
 if mcu != "esp32p4" and not isfile(patchflag_path):
     original_file = join(FRAMEWORK_DIR, mcu, "lib", "libnet80211.a")
     patched_file = original_file + ".patched"
-if mcu in ("esp32c3", "esp32c5", "esp32c6"):
-
-
+    if mcu in ("esp32c3", "esp32c5", "esp32c6"):
         candidates = [("toolchain-riscv32-esp", "riscv32-esp-elf-objcopy"),
                       ("toolchain-riscv32-esp-elf", "riscv32-esp-elf-objcopy")]
     else:
