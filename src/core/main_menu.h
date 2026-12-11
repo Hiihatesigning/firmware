@@ -9,31 +9,47 @@
 #include "menu_items/ConnectMenu.h"
 #include "menu_items/EthernetMenu.h"
 #include "menu_items/FMMenu.h"
+#if !defined(DISABLE_SD)
 #include "menu_items/FileMenu.h"
+#endif
+#if !defined(DISABLE_GPS)
 #include "menu_items/GpsMenu.h"
+#endif
 #include "menu_items/IRMenu.h"
 #include "menu_items/LoRaMenu.h"
 #include "menu_items/NRF24.h"
 #include "menu_items/OthersMenu.h"
+#if !defined(DISABLE_RFID)
 #include "menu_items/RFIDMenu.h"
+#endif
+#if !defined(DISABLE_CC1101)
 #include "menu_items/RFMenu.h"
+#endif
 #include "menu_items/ScriptsMenu.h"
 #include "menu_items/WifiMenu.h"
 #include "menu_items/WireToolsMenu.h"
 class MainMenu {
 public:
+#if !defined(DISABLE_SD)
     FileMenu fileMenu;
+#endif
     BleMenu bleMenu;
     ClockMenu clockMenu;
     ConnectMenu connectMenu;
     ConfigMenu configMenu;
     FMMenu fmMenu;
+#if !defined(DISABLE_GPS)
     GpsMenu gpsMenu;
+#endif
     IRMenu irMenu;
     NRF24Menu nrf24Menu;
     OthersMenu othersMenu;
+#if !defined(DISABLE_RFID)
     RFIDMenu rfidMenu;
+#endif
+#if !defined(DISABLE_CC1101)
     RFMenu rfMenu;
+#endif
     ScriptsMenu scriptsMenu;
     WifiMenu wifiMenu;
 #if !defined(LITE_VERSION)

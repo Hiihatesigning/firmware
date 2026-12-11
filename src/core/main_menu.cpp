@@ -7,7 +7,9 @@ MainMenu::MainMenu() {
     _menuItems = {
         &wifiMenu,
         &bleMenu,
+#if !defined(DISABLE_CC1101)
         &rfMenu,
+#endif
         &nrf24Menu,
 #if !defined(LITE_VERSION)
         &loraMenu,
@@ -19,9 +21,15 @@ MainMenu::MainMenu() {
 #if !defined(LITE_VERSION)
         &ethernetMenu,
 #endif
+#if !defined(DISABLE_GPS)
         &gpsMenu,
+#endif
+#if !defined(DISABLE_RFID)
         &rfidMenu,
+#endif
+#if !defined(DISABLE_SD)
         &fileMenu,
+#endif
 #if !defined(LITE_VERSION) && !defined(DISABLE_INTERPRETER)
         &scriptsMenu,
 #endif

@@ -23,7 +23,9 @@ void OthersMenu::optionsMenu() {
 
 // New consolidated BadUSB & HID submenu
 #if !defined(LITE_VERSION)
+#if !defined(DISABLE_BADUSB)
         {"BadUSB & HID", [this]() { badUsbHidMenu(); }},
+#endif
 #endif
 
 #ifndef LITE_VERSION
