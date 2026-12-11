@@ -6,6 +6,19 @@ print("Patching library conflicts with ESP32 core...")
 
 # List of conflicts: (file_pattern, search_pattern, replace_pattern)
 conflicts = [
+    # WireGuard-ESP32: its public crypto headers use size_t without defining
+    # or including it explicitly. Newer ESP-IDF toolchains reject this while
+    # compiling the C sources.
+    (
+        ".pio/libdeps/*/WireGuard-ESP32/src/crypto.h",
+        r'#include "crypto/refc/chacha20poly1305\.h"',
+        '#include <stddef.h>\n#include "crypto/refc/chacha20poly1305.h"'
+    ),
+    (
+        ".pio/libdeps/*/WireGuard-ESP32/src/crypto/refc/chacha20poly1305.h",
+        r'#include "chacha20\.h"',
+        '#include <stddef.h>\n#include "chacha20.h"'
+    ),
     (
         ".pio/libdeps/*/ESP8266SAM/src/render.c",
         r'static void yield\(\)',
