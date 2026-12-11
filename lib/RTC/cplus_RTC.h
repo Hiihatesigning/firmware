@@ -54,7 +54,11 @@ public:
     uint8_t asc[14];
 
 private:
+#if defined(CONFIG_IDF_TARGET_ESP32C3) || (defined(SOC_HP_I2C_NUM) && SOC_HP_I2C_NUM == 1)
+    TwoWire *wr = &Wire;
+#else
     TwoWire *wr = &Wire1; // Default I2C bus for StickCPluses
+#endif
     void Bcd2asc(void);
     void DataMask();
     void Str2Time(void);
