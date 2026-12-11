@@ -1,6 +1,10 @@
 #ifndef __ESP32_C3_SUPERMINI_H__
 #define __ESP32_C3_SUPERMINI_H__
 
+#ifndef DEVICE_NAME
+#define DEVICE_NAME "ESP32-C3 SuperMini"
+#endif
+
 // 3-Button Navigation (Right side rows 15, 16, 17)
 #define HAS_3_BUTTONS
 #define UP_BTN 10
