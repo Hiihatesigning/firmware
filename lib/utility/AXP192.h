@@ -80,7 +80,11 @@ class AXP192 {
     void ReadBuff(uint8_t Addr, uint8_t Size, uint8_t *Buff);
 
    private:
-    TwoWire *_wire = &Wire1;
+#ifdef CONFIG_IDF_TARGET_ESP32C3
+     TwoWire *_wire = &Wire;
+#else
+     TwoWire *_wire = &Wire1;
+#endif
 };
 
 #endif
