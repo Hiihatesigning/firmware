@@ -180,6 +180,14 @@ jobs:
           echo "Building environment: ${{ env.SELECTED_ENV }}"
           platformio run -e "${{ env.SELECTED_ENV }}" | tee "build-${{ env.SELECTED_ENV }}.log"
 
+      - name: Stage bootloader and partition table
+        run: |
+          build_dir=".pio/build/${SELECTED_ENV}"
+          test -s "$build_dir/bootloader.bin"
+          test -s "$build_dir/partitions.bin"
+          cp "$build_dir/bootloader.bin" ./bootloader.bin
+          cp "$build_dir/partitions.bin" ./partitions.bin
+
       - name: Build summary
         run: |
           if [[ -f "build-${{ env.SELECTED_ENV }}.log" ]]; then
@@ -193,7 +201,10 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Bruce-${{ env.SELECTED_ENV }}
-          path: Bruce-*.*
+          path: |
+            Bruce-*.*
+            bootloader.bin
+            partitions.bin
           retention-days: 1
           if-no-files-found: error
 
@@ -204,4 +215,4 @@ jobs:
           echo "Version: ${{ steps.prepare_version.outputs.VERSION }}"
           echo "Git Hash: $(git describe --always --dirty)"
           echo "Built files:"
-          ls -la Bruce-*.* 2>/dev/null || echo "No Bruce files found"
+          ls -la Bruce-*.* bootloader.bin partitions.bin
