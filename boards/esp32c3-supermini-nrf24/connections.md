@@ -1,49 +1,63 @@
 # ESP32-C3 SuperMini + nRF24L01 + 1.8" TFT (ST7735) + 3 buttons
 
-Custom Bruce board port. The ESP32-C3 SuperMini only breaks out 13 usable GPIOs
-(0,1,2,3,4,5,6,7,8,9,10,20,21 -- 18/19 are used internally by native USB), so this
-pinout uses nearly all of them and shares the SPI clock/MOSI lines between the TFT
-and the nRF24 module. GPIO3 is the only pin left free for later use (e.g. a battery
-voltage divider, or a buzzer).
+Custom Bruce board port. TFT pins below are as actually wired on this build. The
+button and nRF24 pins are reserved/assigned but not yet physically wired -- wire
+to these exact GPIOs (or tell me your real wiring and I'll update the firmware).
+
+The ESP32-C3 SuperMini only breaks out 13 usable GPIOs (0,1,2,3,4,5,6,7,8,9,10,20,21
+-- 18/19 are used internally by native USB). The display alone uses 5 of them
+(0,1,2,3,4), leaving 8 for 3 buttons + the nRF24's 5 SPI lines -- which fits exactly
+with the nRF24 sharing SCK/MOSI with the display. GPIO 20 and 21 are left spare.
 
 ## Wiring table
 
 | Function          | GPIO | Notes |
 |--------------------|:---:|---|
-| TFT SCLK           | 4   | shared SPI clock |
-| TFT MOSI           | 6   | shared SPI data out |
-| TFT CS             | 5   | |
-| TFT DC (A0/RS)     | 10  | |
-| TFT RST            | 20  | |
-| TFT Backlight (BL) | 21  | PWM dimmable |
-| nRF24 SCK          | 4   | shared with TFT SCLK |
-| nRF24 MOSI         | 6   | shared with TFT MOSI |
-| nRF24 MISO         | 7   | TFT has no MISO, so this pin is nRF24-only |
-| nRF24 CSN/CS       | 0   | |
-| nRF24 CE           | 1   | |
-| Button: Prev       | 9   | strapping pin -- wire as a plain momentary button to GND, internal pull-up |
-| Button: Next       | 8   | strapping pin -- same as above |
-| Button: Sel        | 2   | strapping pin -- same as above |
-| Free / spare       | 3   | not used by this port |
+| TFT CS             | 0   | as wired |
+| TFT RST            | 1   | as wired |
+| TFT DC (A0)        | 2   | as wired |
+| TFT MOSI (SDA)     | 3   | as wired |
+| TFT SCLK (SCK)     | 4   | as wired |
+| TFT VCC            | 3V3 | as wired |
+| TFT LED (backlight)| 3V3 | as wired -- always on, no dimming (see note below) |
+| nRF24 SCK          | 4   | shared with TFT SCLK -- **not yet wired** |
+| nRF24 MOSI         | 3   | shared with TFT MOSI -- **not yet wired** |
+| nRF24 MISO         | 5   | **not yet wired** |
+| nRF24 CSN/CS       | 6   | **not yet wired** |
+| nRF24 CE           | 7   | **not yet wired** |
+| Button: Prev       | 9   | **not yet wired** -- strapping pin, same one as the onboard BOOT button |
+| Button: Next       | 8   | **not yet wired** -- strapping pin |
+| Button: Sel        | 10  | **not yet wired** |
+| Free / spare       | 20, 21 | not used by this port |
 
-Power: VCC of both the TFT and the nRF24 module go to the board's 3V3 pin, **not** 5V.
-The nRF24 module in particular is picky about a clean, adequately-decoupled 3.3V
-supply -- a cheap bare nRF24L01 board browning out under TX current is the most
-common cause of "it won't connect to the radio" on these builds. Add a 10-100uF
-capacitor across the module's 3V3/GND pins if you see random resets.
+Power for the nRF24 (once wired) must come from the board's 3V3 pin, **not** 5V.
+Bare nRF24L01 modules are picky about a clean, adequately-decoupled 3.3V supply --
+a module browning out under TX current is the most common cause of "it won't
+connect to the radio." Add a 10-100uF capacitor across the module's 3V3/GND pins
+if you see random resets once it's wired in.
 
-## Why GPIO 2, 8 and 9 for the buttons
+## Backlight is always on
 
-These three are the ESP32-C3's strapping pins (they set the boot mode while RST is
-released). Wiring them as plain buttons to GND through the chip's internal pull-up
-is the same trick used for the BOOT button on every ESP32 dev board: the pins read
-HIGH (their required/safe boot state) whenever the button isn't being physically
-held down during power-on, and normal GPIO input afterwards. Don't add any external
-pull-down or pull-up resistor to these three pins, and don't hold a button down
-while plugging in/resetting the board.
+Your TFT's LED (backlight) pin goes straight to 3V3 instead of to a GPIO, so there
+is no software brightness control -- the screen is simply on at fixed brightness
+whenever the board has power. The "Brightness" setting in Bruce's menu will have
+no effect on this build. If you want adjustable brightness later, rewire LED to a
+spare GPIO (20 or 21 are free) through a current-limiting resistor and tell me
+which pin -- I'll wire PWM backlight control back into the firmware.
 
-Two notes specific to the SuperMini board itself:
-- GPIO9 is already wired to the onboard "BOOT" push-button on every C3 SuperMini —
+## Why GPIO 8, 9 and 10 for the buttons
+
+GPIO 8 and 9 are two of the ESP32-C3's strapping pins (they set the boot mode
+while RST is released). Wiring them as plain buttons to GND through the chip's
+internal pull-up is the same trick used for the BOOT button on every ESP32 dev
+board: the pins read HIGH (their required/safe boot state) whenever the button
+isn't physically held down during power-on, and act as normal GPIO input the rest
+of the time. Don't add any external pull-down/pull-up resistor to GPIO 8 or 9, and
+don't hold a button down while plugging in/resetting the board. GPIO 10 is not a
+strapping pin, so "Sel" is unrestricted.
+
+Two SuperMini-specific notes:
+- GPIO9 is already wired to the onboard "BOOT" push-button on every C3 SuperMini --
   you can just use that existing button as "Prev" instead of soldering a new one.
 - GPIO8 drives the onboard blue status LED on most SuperMini boards. It'll flicker
   faintly whenever "Next" is pressed; harmless, just cosmetic.

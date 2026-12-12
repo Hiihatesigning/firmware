@@ -1,26 +1,26 @@
 #include "core/powerSave.h"
-#include "hal/bright/bright.h"
 #include "hal/device.h"
 #include "hal/inputs/buttons.h"
 #include <interface.h>
 
 /***************************************************************************************
 ** Pin map -- ESP32-C3 SuperMini + nRF24L01 + 1.8" ST7735 TFT + 3 buttons
-** See connections.md in this folder for the full wiring table and notes on why
-** GPIO 2/8/9 (the C3's strapping pins) were chosen for the buttons.
+** TFT pins are as wired (CS=0, RST=1, DC=2, MOSI=3, SCLK=4); the rest (buttons,
+** nRF24) are reserved pins to be wired next. See connections.md for the full table
+** and why GPIO 2/8/9 and 9 specifically were picked.
 ***************************************************************************************/
 
-// ---- Buttons (strapping pins; idle HIGH via internal pull-up = safe at boot) ----
-#define PREV_BTN 9
+// ---- Buttons (not yet wired; Prev reuses the SuperMini's onboard BOOT button) ----
+#define PREV_BTN 9 // = onboard BOOT button (strapping pin, safe as a button -- see connections.md)
 #define NEXT_BTN 8
-#define SEL_BTN  2
+#define SEL_BTN  10
 
-// ---- nRF24L01 (shares SCK/MOSI with the TFT bus; MISO is NRF24-only) ----
+// ---- nRF24L01 (not yet wired; shares SCK/MOSI with the TFT bus) ----
 #define NRF24_SCK  4 // = TFT_SCLK
-#define NRF24_MISO 7
-#define NRF24_MOSI 6 // = TFT_MOSI
-#define NRF24_CS   0
-#define NRF24_CE   1
+#define NRF24_MOSI 3 // = TFT_MOSI
+#define NRF24_MISO 5
+#define NRF24_CS   6
+#define NRF24_CE   7
 
 static DeviceButtons buttonsCfg() { return DeviceButtons{PREV_BTN, NEXT_BTN, SEL_BTN}; }
 
@@ -57,23 +57,6 @@ void _setup_gpio() {
 
     hal_buttons_init(buttonsCfg(), 3);
 }
-
-/***************************************************************************************
-** Function name: _post_setup_gpio()
-** Description:   second stage gpio setup after TFT is initialized
-***************************************************************************************/
-void _post_setup_gpio() {
-    // Backlight control via PWM (must be after TFT init)
-    hal_bright_attach(TFT_BL);
-    hal_bright_set(TFT_BL, 100); // Full brightness initially
-}
-
-/*********************************************************************
-** Function: setBrightness
-** location: settings.cpp
-** set brightness value
-**********************************************************************/
-void _setBrightness(uint8_t brightval) { hal_bright_set(TFT_BL, brightval); }
 
 /*********************************************************************
 ** Function: InputHandler
