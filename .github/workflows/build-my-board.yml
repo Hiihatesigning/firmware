@@ -1,0 +1,45 @@
+name: Build ESP32-C3 Supermini NRF24
+
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - 'boards/esp32c3-supermini-nrf24/**'
+      - '.github/workflows/build-my-board.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Cache PlatformIO
+        uses: actions/cache@v4
+        with:
+          path: ~/.platformio
+          key: ${{ runner.os }}-platformio-${{ hashFiles('platformio.ini') }}
+
+      - name: Install PlatformIO
+        run: pip install platformio
+
+      - name: Build firmware
+        run: platformio run -e ESP32-C3-Supermini-NRF24
+
+      - name: Upload .bin files
+        uses: actions/upload-artifact@v4
+        with:
+          name: ESP32-C3-Supermini-NRF24-firmware
+          path: |
+            .pio/build/ESP32-C3-Supermini-NRF24/firmware.bin
+            .pio/build/ESP32-C3-Supermini-NRF24/bootloader.bin
+            .pio/build/ESP32-C3-Supermini-NRF24/partitions.bin
+          retention-days: 14
+          if-no-files-found: error
