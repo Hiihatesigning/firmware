@@ -193,7 +193,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Bruce-${{ env.SELECTED_ENV }}
-          path: Bruce-*.*
+          path: .pio/build/**/*.bin
           retention-days: 1
           if-no-files-found: error
 
@@ -203,5 +203,5 @@ jobs:
           echo "Environment: ${{ env.SELECTED_ENV }}"
           echo "Version: ${{ steps.prepare_version.outputs.VERSION }}"
           echo "Git Hash: $(git describe --always --dirty)"
-          echo "Built files:"
-          ls -la Bruce-*.* 2>/dev/null || echo "No Bruce files found"
+          echo "Built binary files:"
+          find .pio/build -type f -name '*.bin' -print
